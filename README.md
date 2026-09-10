@@ -1,0 +1,72 @@
+# tmux-codex-status
+
+Show the remaining Codex quota in your tmux status line:
+
+```text
+Codex 5h 75% left · 7d 40% left
+```
+
+The tool talks to the authenticated Codex CLI through its documented app-server protocol. It does not
+read or store your access token. A private 60-second cache prevents tmux from starting Codex on every
+status redraw.
+
+## Requirements
+
+- Python 3.9+
+- `codex` on `PATH`, authenticated with a ChatGPT-backed account
+- tmux 3.x
+
+## Install as a tmux plugin
+
+Clone the repository, then add this line to `~/.tmux.conf`:
+
+```tmux
+run-shell "/absolute/path/to/tmux-codex-status/tmux-codex-status.tmux"
+```
+
+Reload the configuration:
+
+```sh
+tmux source-file ~/.tmux.conf
+```
+
+With TPM, add the plugin and press `prefix + I`:
+
+```tmux
+set -g @plugin 'kanghyki/tmux-codex-status'
+```
+
+The plugin appends the segment to `status-right`. Results are cached for 60 seconds; override that TTL
+before loading the plugin:
+
+```tmux
+set -g @codex-status-interval 120
+```
+
+## Use the CLI
+
+```sh
+./bin/tmux-codex-status
+./bin/tmux-codex-status --used
+./bin/tmux-codex-status --reset
+./bin/tmux-codex-status --json
+./bin/tmux-codex-status --refresh --strict
+```
+
+Useful environment variables are `TMUX_CODEX_STATUS_CACHE_TTL`, `TMUX_CODEX_STATUS_LIMIT_ID`,
+`TMUX_CODEX_STATUS_LABEL`, `TMUX_CODEX_STATUS_CODEX`, and `TMUX_CODEX_STATUS_CACHE`.
+
+If Codex is temporarily unavailable, the CLI uses the last cached response. With no cache it renders
+`Codex --`, keeping the tmux status command quiet. Use `--strict` for diagnostics and a non-zero exit.
+
+## Development
+
+```sh
+make check
+```
+
+See [docs/architecture.md](docs/architecture.md) for the design decisions and boundaries.
+
+## License
+
+MIT
