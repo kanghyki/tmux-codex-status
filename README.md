@@ -36,11 +36,14 @@ With TPM, add the plugin and press `prefix + I`:
 set -g @plugin 'kanghyki/tmux-codex-status'
 ```
 
-The plugin appends the segment to `status-right`. Results are cached for 60 seconds; override that TTL
-before loading the plugin:
+The plugin places the Codex segment at the start of `status-right`, followed by a coloured divider, so
+it appears to the left of Git and other theme widgets. Results are cached for 60 seconds. Options must
+be set before TPM is initialized:
 
 ```tmux
 set -g @codex-status-interval 120
+set -g @codex-status-separator '│'
+set -g @codex-status-separator-colour '#d3869b'
 ```
 
 ## Use the CLI
