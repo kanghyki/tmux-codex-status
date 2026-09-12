@@ -1,5 +1,7 @@
 # tmux-codex-status
 
+<img width="708" height="93" alt="image" src="https://github.com/user-attachments/assets/e1942f3a-8f25-4e5c-b034-454605902a13" />
+
 Show the remaining Codex quota in your tmux status line:
 
 ```text
