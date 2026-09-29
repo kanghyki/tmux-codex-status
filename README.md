@@ -40,8 +40,9 @@ set -g @plugin 'kanghyki/tmux-codex-status'
 
 The plugin places the Codex segment at the start of `status-right`, with a coloured block matching
 powerline-style themes. It appears to the left of Git and other theme widgets. When available, reset
-times appear beside each window in your local timezone: `5h 75% HH:MM · 7d 40% MM/DD HH:MM`.
-Results are cached for 60 seconds. Options must be set before TPM is initialized:
+times appear beside each window in your local timezone: `5h 75% (HH:MM) · 7d 40% (MM/DD HH:MM)`.
+The 5-hour window also includes the date when its reset falls on another day. Results are cached
+for 60 seconds. Options must be set before TPM is initialized:
 
 ```tmux
 set -g @codex-status-interval 120

@@ -47,10 +47,11 @@ def format_status(
     show_used: bool = False,
     show_reset: bool = False,
     tmux_colours: bool = False,
+    now: float | None = None,
 ) -> str:
     selected = select_limit(result, limit_id)
     windows = [selected.get("primary"), selected.get("secondary")]
-    now = time.time()
+    now = time.time() if now is None else now
     chunks: list[str] = []
     for window in windows:
         if not isinstance(window, dict):
@@ -63,8 +64,13 @@ def format_status(
             value = f"#[fg={tmux_colour(colour_basis)}]{value}#[default]"
         reset_at = window.get("resetsAt") if show_reset else None
         if isinstance(reset_at, (int, float)) and reset_at > now:
-            reset_format = "%m/%d %H:%M" if int(window.get("windowDurationMins") or 0) >= 1440 else "%H:%M"
-            value += " " + datetime.fromtimestamp(reset_at).astimezone().strftime(reset_format)
+            reset_local = datetime.fromtimestamp(reset_at).astimezone()
+            date_needed = (
+                int(window.get("windowDurationMins") or 0) >= 1440
+                or reset_local.date() != datetime.fromtimestamp(now).astimezone().date()
+            )
+            reset_format = "%m/%d %H:%M" if date_needed else "%H:%M"
+            value += f" ({reset_local.strftime(reset_format)})"
         chunks.append(value)
 
     if not chunks:

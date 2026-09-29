@@ -1,5 +1,6 @@
 import unittest
 import time
+from datetime import datetime
 
 from tmux_codex_status.formatting import duration_label, format_status, tmux_colour
 
@@ -31,17 +32,25 @@ class FormattingTest(unittest.TestCase):
         self.assertEqual(format_status(limits, show_reset=True), "Codex 5h 75%")
 
     def test_future_reset_time_is_shown(self):
-        reset_at = time.time() + 3600
-        weekly_reset_at = reset_at + 86400
+        now = datetime(2026, 9, 29, 10).timestamp()
+        reset_at = datetime(2026, 9, 29, 11).timestamp()
+        weekly_reset_at = datetime(2026, 9, 30, 11).timestamp()
         limits = {"rateLimits": {
             "primary": {"usedPercent": 25, "windowDurationMins": 300, "resetsAt": reset_at},
             "secondary": {"usedPercent": 60, "windowDurationMins": 10080, "resetsAt": weekly_reset_at},
         }}
         self.assertEqual(
-            format_status(limits, show_reset=True),
-            "Codex 5h 75% " + time.strftime("%H:%M", time.localtime(reset_at))
-            + " · 7d 40% " + time.strftime("%m/%d %H:%M", time.localtime(weekly_reset_at)),
+            format_status(limits, show_reset=True, now=now),
+            "Codex 5h 75% (" + time.strftime("%H:%M", time.localtime(reset_at)) + ")"
+            + " · 7d 40% (" + time.strftime("%m/%d %H:%M", time.localtime(weekly_reset_at)) + ")",
         )
+
+    def test_five_hour_reset_tomorrow_includes_date(self):
+        now = datetime(2026, 9, 29, 23).timestamp()
+        reset_at = datetime(2026, 9, 30, 2).timestamp()
+        limits = {"rateLimits": {"primary": {"usedPercent": 25, "windowDurationMins": 300,
+                                              "resetsAt": reset_at}}}
+        self.assertEqual(format_status(limits, show_reset=True, now=now), "Codex 5h 75% (09/30 02:00)")
 
     def test_tmux_thresholds_use_remaining_capacity(self):
         status = format_status(RESULT, tmux_colours=True)
