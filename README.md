@@ -5,7 +5,7 @@
 Show the remaining Codex quota in your tmux status line:
 
 ```text
-Codex 5h 75% left · 7d 40% left
+Codex 5h 75% · 7d 40%
 ```
 
 The tool talks to the authenticated Codex CLI through its documented app-server protocol. It does not
@@ -40,7 +40,7 @@ set -g @plugin 'kanghyki/tmux-codex-status'
 
 The plugin places the Codex segment at the start of `status-right`, with a coloured block matching
 powerline-style themes. It appears to the left of Git and other theme widgets. When available, reset
-times appear beside each window in your local timezone: `5h … ↻HH:MM · 7d … ↻MM/DD HH:MM`.
+times appear beside each window in your local timezone: `5h 75% HH:MM · 7d 40% MM/DD HH:MM`.
 Results are cached for 60 seconds. Options must be set before TPM is initialized:
 
 ```tmux

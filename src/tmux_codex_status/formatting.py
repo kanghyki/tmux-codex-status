@@ -57,15 +57,14 @@ def format_status(
             continue
         remaining = remaining_percent(window)
         percent = 100 - remaining if show_used else remaining
-        suffix = "used" if show_used else "left"
-        value = f"{duration_label(window.get('windowDurationMins'))} {percent}% {suffix}"
+        value = f"{duration_label(window.get('windowDurationMins'))} {percent}%" + (" used" if show_used else "")
         if tmux_colours:
             colour_basis = remaining
             value = f"#[fg={tmux_colour(colour_basis)}]{value}#[default]"
         reset_at = window.get("resetsAt") if show_reset else None
         if isinstance(reset_at, (int, float)) and reset_at > now:
             reset_format = "%m/%d %H:%M" if int(window.get("windowDurationMins") or 0) >= 1440 else "%H:%M"
-            value += " ↻" + datetime.fromtimestamp(reset_at).astimezone().strftime(reset_format)
+            value += " " + datetime.fromtimestamp(reset_at).astimezone().strftime(reset_format)
         chunks.append(value)
 
     if not chunks:
