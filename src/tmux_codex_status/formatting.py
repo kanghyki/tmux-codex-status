@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import time
 from datetime import datetime
 from typing import Any
 
@@ -49,6 +50,7 @@ def format_status(
 ) -> str:
     selected = select_limit(result, limit_id)
     windows = [selected.get("primary"), selected.get("secondary")]
+    now = time.time()
     chunks: list[str] = []
     for window in windows:
         if not isinstance(window, dict):
@@ -60,14 +62,12 @@ def format_status(
         if tmux_colours:
             colour_basis = remaining
             value = f"#[fg={tmux_colour(colour_basis)}]{value}#[default]"
+        reset_at = window.get("resetsAt") if show_reset else None
+        if isinstance(reset_at, (int, float)) and reset_at > now:
+            reset_format = "%m/%d %H:%M" if int(window.get("windowDurationMins") or 0) >= 1440 else "%H:%M"
+            value += " ↻" + datetime.fromtimestamp(reset_at).astimezone().strftime(reset_format)
         chunks.append(value)
 
     if not chunks:
         return f"{label} --"
-    rendered = f"{label} " + " · ".join(chunks)
-    reset_at = selected.get("primary", {}).get("resetsAt") if show_reset else None
-    if reset_at:
-        reset = datetime.fromtimestamp(float(reset_at)).astimezone().strftime("%H:%M")
-        rendered += f" ↻{reset}"
-    return rendered
-
+    return f"{label} " + " · ".join(chunks)

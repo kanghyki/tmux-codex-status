@@ -19,7 +19,7 @@ def parser() -> argparse.ArgumentParser:
     command.add_argument("--limit-id", default=os.getenv("TMUX_CODEX_STATUS_LIMIT_ID", "codex"))
     command.add_argument("--label", default=os.getenv("TMUX_CODEX_STATUS_LABEL", "Codex"))
     command.add_argument("--used", action="store_true", help="show used percent instead of remaining percent")
-    command.add_argument("--reset", action="store_true", help="show the primary window reset time")
+    command.add_argument("--reset", action="store_true", help="show reset times for each window")
     command.add_argument("--tmux-colors", action="store_true", help="emit tmux colour directives")
     command.add_argument("--json", action="store_true", help="print the raw app-server result")
     command.add_argument("--refresh", action="store_true", help="ignore a fresh cache entry")
@@ -62,4 +62,3 @@ def main(argv: list[str] | None = None) -> int:
             )
         )
     return 0
-
